@@ -72,3 +72,27 @@ print('30 to 70', 'difference 50, coef calc:', *model.coef_[0] * 50,
       'price delta', sjuttio[0] - femtio[0])
 print('70 to 120', 'difference 50, coef calc:', *model.coef_[0] * 50, 
       'price delta', hundratjugo[0] - sjuttio[0])
+
+# Ex 11 - Challenge
+
+X = apartments[['area_m2', 'distance_center_km']]
+y = apartments['price_kr']
+
+c_model = LinearRegression()
+c_model.fit(X, y)
+
+print('coef:', c_model.coef_[0], 'intercept:', c_model.intercept_)
+
+X_1km = pd.DataFrame({'area_m2': [70], 'distance_center_km': [1]})
+X_8km = pd.DataFrame({'area_m2': [70], 'distance_center_km': [8]})
+
+price_70kvm_1km = c_model.predict(X_1km)
+price_70kvm_8km = c_model.predict(X_8km)
+
+for p in [(70,1,price_70kvm_1km), (70,8,price_70kvm_8km)]:
+    print(  f'Prediction apartment price: {p[0]}kvm {p[1]}km distance to center '
+            f'{round(p[2][0])}')
+        
+print('difference in price ', round(price_70kvm_1km[0] - price_70kvm_8km[0]))
+
+# 1km: 3.503M 8km: 2.714M diff: 788,863SEK
