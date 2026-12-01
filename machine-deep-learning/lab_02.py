@@ -4,7 +4,8 @@ Lab 2 - ML&DL - 261201
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from sklearn.linear_model import LinearRegression
+from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.metrics import accuracy_score
 from sklearn.model_selection import train_test_split
 from pathlib import Path
 
@@ -59,3 +60,30 @@ X_new.loc[0, list(query)] = list(query.values())
 predict_price = model.predict(X_new)
 # print(f'price prediction: {predict_price[0]} SEK')
 # 3.297M SEK
+
+# Ex 6
+# print(churn['churned'].value_counts())
+# 0    834, 1    166
+
+# Ex 7
+X = churn.drop(columns=['customer_id', 'churned'])
+y = churn['churned']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y)
+
+model = LogisticRegression(max_iter=1000)
+model.fit(X_train, y_train)
+
+# print(model.score(X_test, y_test))
+# print(accuracy_score(y_test, model.predict(X_test)))
+# 0.86 0.86
+
+# Ex 8
+proba = model.predict_proba(X_test[:5])
+
+for i,p in enumerate(proba, 1):
+    print(  f'customer#{i}, prob stay: {round(p[0] * 100)}%'
+            f' prob leave: {round(p[1] * 100)}%')
+
+# Ex 9
