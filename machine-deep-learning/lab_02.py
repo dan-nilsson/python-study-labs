@@ -9,6 +9,7 @@ from sklearn.linear_model import (LinearRegression,
     LogisticRegression)
 from sklearn.metrics import accuracy_score
 from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
 from sklearn.tree import DecisionTreeClassifier, export_text
 from sklearn.preprocessing import StandardScaler
 from pathlib import Path
@@ -134,19 +135,40 @@ labels = kmeans.fit_predict(X_scaled)
 
 predict = X.copy()
 predict['cluster'] = labels
-print(predict['cluster'].value_counts())
+# print(predict['cluster'].value_counts())
 '''
 0    527   Few order last year. mean < 6 orders
 1    291   Many orders last year. mean > 11 orders
 2    182   High order value. mean > 960 kr
 '''
 
-print(predict.groupby('cluster')
-    [['orders_last_year', 'avg_order_value']].mean())
+groups = (predict.groupby('cluster')
+            [['orders_last_year', 'avg_order_value']].mean())
+# print(groups)
 '''
          orders_last_year  avg_order_value
 cluster                                   
 0                5.633776       456.333966
 1               11.079038       460.463918
 2                7.763736       960.219780
+'''
+
+# Ex 12 - Challenge
+
+X = churn.drop(columns=['customer_id', 'churned'])
+y = churn['churned']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)
+
+for k in [1, 5, 15]:
+    knn = KNeighborsClassifier(n_neighbors=k)
+    knn.fit(X_train, y_train)
+
+    print(f'knn accuracy k={k}: {knn.score(X_test, y_test)}')
+
+'''
+knn accuracy k=1: 0.73
+knn accuracy k=5: 0.83
+knn accuracy k=15: 0.855 <- 15 most accurate
 '''
