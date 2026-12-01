@@ -17,7 +17,7 @@ district = pd.get_dummies(apartments['district'], dtype=int)
 # print(district)
 
 apartments_num = apartments.drop(columns=['district']).join(district)
-X = apartments_num
+X = apartments_num.drop(columns=['price_kr'])
 # print(X)
 y = apartments['price_kr']
 
@@ -35,7 +35,7 @@ X_train, X_test, y_train, y_test = train_test_split(
 model = LinearRegression()
 model.fit(X_train, y_train)
 
-# print(model.score(X_test, y_test)) # 1.0
+print(model.score(X_test, y_test)) # 0.932
 
 # Ex 4
 
