@@ -4,16 +4,20 @@ Lab3 - ML&DL - 261203
 from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
+from sklearn.compose import TransformedTargetRegressor
 from sklearn.datasets import load_digits
-from sklearn.linear_model import LogisticRegression
+from sklearn.linear_model import (
+    LinearRegression, LogisticRegression, Ridge)
 from sklearn.metrics import confusion_matrix, recall_score
 from sklearn.model_selection import train_test_split
-from sklearn.neural_network import MLPClassifier
+from sklearn.neural_network import MLPClassifier, MLPRegressor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 DATA = Path(__file__).parent
 churn = pd.read_csv(DATA / 'data/churn.csv')
+apartments = pd.read_csv(DATA / 'data/apartments.csv')
+
 digits = load_digits()
 
 X, y = digits.data, digits.target
@@ -234,3 +238,62 @@ scaled mlp recall: 0.242
 # 3. It's not a black box. You can more easily deduce reasoning for potential outliers.
 
 # Ex 10 - Challenge
+
+def apartments_reg_compare():
+    district = pd.get_dummies(apartments['district'], dtype=int)
+    X = (apartments
+        .drop(columns=['district', 'price_kr'])
+        .join(district))
+    y = apartments['price_kr']
+
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42)
+
+    mlp_pipe = make_pipeline(
+        StandardScaler(),
+        MLPRegressor(
+            hidden_layer_sizes=(50, 50), max_iter=10000, random_state=42)
+    )
+    mlp_pipe.fit(X_train, y_train)
+
+    linreg = LinearRegression()
+    linreg.fit(X_train, y_train)
+
+    mlp_pipe_yscale = make_pipeline(
+        StandardScaler(),  # scales X
+        TransformedTargetRegressor(
+            regressor=MLPRegressor(
+                hidden_layer_sizes=(50, 50), max_iter=10000, random_state=42),
+            transformer=StandardScaler(),  # scales y
+        )
+    )
+    mlp_pipe_yscale.fit(X_train, y_train)
+
+    ridge_pipe_yscale = make_pipeline(
+        StandardScaler(),  # scales X
+        TransformedTargetRegressor(
+            regressor=Ridge(),
+            transformer=StandardScaler(),  # scales y
+        )
+    )
+    ridge_pipe_yscale.fit(X_train, y_train)
+
+    print(f'{'mlpreg R²:':20}', mlp_pipe.score(X_test, y_test))
+    print(f'{'linreg R²:':20}', linreg.score(X_test, y_test))
+    print(f'{'mlp y_scaled R²:':20}', mlp_pipe_yscale.score(X_test, y_test))
+    print(f'{'ridge y_scaled R²:':20}', ridge_pipe_yscale.score(X_test, y_test))
+
+# apartments_reg_compare()
+
+# had to raise max_iter=10000 to get resonable results
+# on my poor laptop
+'''
+mlpreg R²:           0.9097301526133561
+linreg R²:           0.9319717836355158
+mlp y_scaled R²:     0.9103274142545627
+ridge y_scaled R²:   0.9330824259870261
+'''
+# LinearRegression is better on a small dataset
+# scaling y we see a small improvement in MLPRegressor
+# and using Ridge and y scaling we see 
+# a small improvement even over LinearRegression
