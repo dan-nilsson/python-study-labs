@@ -4,6 +4,7 @@ Lab3 - ML&DL - 261203
 from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
+import numpy as np
 from sklearn.compose import TransformedTargetRegressor
 from sklearn.datasets import load_digits
 from sklearn.linear_model import (
@@ -152,27 +153,17 @@ def first_wrong():
     mlp.fit(X_train, y_train)
     y_pred = mlp.predict(X_test)
 
-    train_len = len(y_train)
-    first_i = 0
-    wrong, wrong_i, digits_i = [], [], []
-
-    for i,p in enumerate(y_pred):
-        if p != y_test[i]: 
-            if not first_i: first_i = train_len+i
-            wrong.append(f'index: {train_len+i:4} guess: {p} correct: {y_test[i]}')
-            digits_i.append(train_len+i)
-            wrong_i.append(i)
+    wrong_i = np.where(y_pred != y_test)[0]
+    wrong = [f'index: {i:3} guess: {p} correct: {c}'
+            for i,p,c in zip(wrong_i, y_pred[wrong_i], y_test[wrong_i])]
     
-    print('first wrong guess index:', first_i)
+    print('first wrong guess index:', wrong_i[0])
     print('wrong guesses:', *wrong, sep='\n')
-
-    plt.imshow(digits.images[first_i], cmap='Greys')
-    plt.title('clearly a 6')
-    plt.show()
 
     fig, axes = plt.subplots(2, 3, figsize=(10, 5))
     for ax, image, g_label, c_label in zip(
-            axes.flat, digits.images[digits_i], y_pred[wrong_i], y_test[wrong_i]):
+            axes.flat, digits.images[wrong_i+len(y_train)], 
+            y_pred[wrong_i], y_test[wrong_i]):
         ax.imshow(image, cmap='gray_r')
         ax.set_title(f'Guess: {g_label} Correct: {c_label}')
         ax.axis('off')
