@@ -150,18 +150,30 @@ def first_wrong():
 
     train_len = len(y_train)
     first_i = 0
-    wrong = []
+    wrong, wrong_i, digits_i = [], [], []
 
     for i,p in enumerate(y_pred):
         if p != y_test[i]: 
             if not first_i: first_i = train_len+i
-            wrong.append(f'index: {i:3} guess: {p} correct: {y_test[i]}')
+            wrong.append(f'index: {train_len+i:4} guess: {p} correct: {y_test[i]}')
+            digits_i.append(train_len+i)
+            wrong_i.append(i)
     
     print('first wrong guess index:', first_i)
     print('wrong guesses:', *wrong, sep='\n')
 
     plt.imshow(digits.images[first_i], cmap='Greys')
     plt.title('clearly a 6')
+    plt.show()
+
+    fig, axes = plt.subplots(2, 3, figsize=(10, 5))
+    for ax, image, g_label, c_label in zip(
+            axes.flat, digits.images[digits_i], y_pred[wrong_i], y_test[wrong_i]):
+        ax.imshow(image, cmap='gray_r')
+        ax.set_title(f'Guess: {g_label} Correct: {c_label}')
+        ax.axis('off')
+
+    plt.tight_layout()
     plt.show()
 
 # first_wrong()
@@ -176,6 +188,7 @@ index: 140 guess: 4 correct: 0
 index: 228 guess: 8 correct: 1
 '''
 # I would have guessed 6. No lines in upper-right so not an 8.
+# Looking at the rest of the wrong guesses they are not easily correctly guessed.
 
 # Ex 8
 
