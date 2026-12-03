@@ -6,9 +6,11 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.datasets import load_digits
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import confusion_matrix
+from sklearn.metrics import confusion_matrix, recall_score
 from sklearn.model_selection import train_test_split
 from sklearn.neural_network import MLPClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
 DATA = Path(__file__).parent
 churn = pd.read_csv(DATA / 'data/churn.csv')
@@ -122,6 +124,7 @@ def plot_brain():
     mlp = MLPClassifier(hidden_layer_sizes=(50,), max_iter=1000,
         random_state=42)
     mlp.fit(X_train, y_train)
+    print('n_iter:', mlp.n_iter_)
 
     plt.plot(mlp.loss_curve_)
     plt.xlabel = 'epoch'
@@ -130,3 +133,91 @@ def plot_brain():
     plt.show()
 
 # plot_brain()
+# loss start high (~2.5) then drops quickly (~0.25 at ~50 epochs)
+# loss -> 0 with a flat curve and stopping at n_iter=353 epochs
+
+# Ex 7
+
+def first_wrong():
+    X_scaled = X / 16.0
+    X_train, X_test, y_train, y_test = train_test_split(
+        X_scaled, y, test_size=0.2, random_state=42, stratify=y)
+
+    mlp = MLPClassifier(hidden_layer_sizes=(50,), max_iter=1000,
+        random_state=42)
+    mlp.fit(X_train, y_train)
+    y_pred = mlp.predict(X_test)
+
+    train_len = len(y_train)
+    first_i = 0
+    wrong = []
+
+    for i,p in enumerate(y_pred):
+        if p != y_test[i]: 
+            if not first_i: first_i = train_len+i
+            wrong.append(f'index: {i:3} guess: {p} correct: {y_test[i]}')
+    
+    print('first wrong guess index:', first_i)
+    print('wrong guesses:', *wrong, sep='\n')
+
+    plt.imshow(digits.images[first_i], cmap='Greys')
+    plt.title('clearly a 6')
+    plt.show()
+
+# first_wrong()
+'''
+first wrong guess index: 36
+wrong guesses:
+index:  36 guess: 8 correct: 6
+index:  51 guess: 1 correct: 8
+index:  89 guess: 8 correct: 1
+index: 127 guess: 1 correct: 8
+index: 140 guess: 4 correct: 0
+index: 228 guess: 8 correct: 1
+'''
+# I would have guessed 6. No lines in upper-right so not an 8.
+
+# Ex 8
+
+def scaling_matters():
+    X = churn.drop(columns=['customer_id', 'churned'])
+    y = churn['churned']
+
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42, stratify=y)
+
+    mlp = MLPClassifier(hidden_layer_sizes=(20,), max_iter=1000, random_state=42)
+    mlp.fit(X_train, y_train)
+    y_pred = mlp.predict(X_test)
+    recall = recall_score(y_test, y_pred)
+
+
+    mlp_pipeline = make_pipeline(
+        StandardScaler(),
+        MLPClassifier(hidden_layer_sizes=(20,), max_iter=1000, random_state=42)
+    )
+    mlp_pipeline.fit(X_train, y_train)
+    y_pipe_pred = mlp_pipeline.predict(X_test)
+    pipe_recall = recall_score(y_test, y_pipe_pred)
+
+    print('non-scaled acc:', mlp.score(X_test, y_test))
+    print('non-scaled recall:', f'{recall:.3f}')
+    print('scaled mlp acc:', mlp_pipeline.score(X_test, y_test))
+    print('scaled mlp recall:', f'{pipe_recall:.3f}')
+
+# scaling_matters()
+'''
+non-scaled acc: 0.85
+non-scaled recall: 0.121
+scaled mlp acc: 0.85
+scaled mlp recall: 0.242
+'''
+
+# Ex 9
+
+# I would recommend staying with LogisticalRegression
+# 1. There are only a few variables where adjusting weights manually is possible
+# 2. The results are equivilant and far less computationally expensive.
+# 3. It's not a black box. You can more easily deduce reasoning for potential outliers.
+
+# Ex 10 - Challenge
