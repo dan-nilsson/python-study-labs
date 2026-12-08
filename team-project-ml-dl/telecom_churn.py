@@ -36,6 +36,26 @@ def initial_logreg():
 initial_logreg()
 
 
+def decision_tree_scaled():
+
+    for n in [3, 5, 7, 11]:
+        dec_tree_scaled_pipe = make_pipeline(
+            StandardScaler(), 
+            TransformedTargetRegressor(
+                regressor=DecisionTreeRegressor(
+                    max_depth=n, random_state=42),
+                transformer=StandardScaler(),
+            )
+        )
+        dec_tree_scaled_pipe.fit(X_train, y_train)
+
+        print(  'Decision Tree at', n, 'depth, score:',
+                round(dec_tree_scaled_pipe.score(X_test, y_test),
+                    ndigits=4))
+
+decision_tree_scaled()
+
+
 def knn_scaled():
 
     for k in [5, 10, 15]:
