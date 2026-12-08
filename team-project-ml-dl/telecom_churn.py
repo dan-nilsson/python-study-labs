@@ -27,7 +27,7 @@ X_train, X_test, y_train, y_test = train_test_split(
 
 def initial_logreg():
 
-    logreg = LogisticRegression(max_iter=2000)
+    logreg = LogisticRegression(max_iter=5000)
     logreg.fit(X_train, y_train)
 
     print(  'logreg score:',
@@ -94,6 +94,8 @@ def mlp_scaled():
         print(  'MLP network', n, 'score:',
                 round(mlp_scaled_pipe.score(X_test, y_test),
                     ndigits=4))
+
+mlp_scaled()
 
 
 def ridge_scaled():
