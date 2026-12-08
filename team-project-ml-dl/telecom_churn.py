@@ -1,13 +1,14 @@
 from pathlib import Path
+
 import pandas as pd
 from sklearn.compose import TransformedTargetRegressor
-from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression, Ridge
-from sklearn.tree import DecisionTreeRegressor
+from sklearn.model_selection import train_test_split
 from sklearn.neighbors import KNeighborsRegressor
+from sklearn.neural_network import MLPRegressor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.neural_network import MLPRegressor
+from sklearn.tree import DecisionTreeRegressor
 
 DATA = Path(__file__).parent
 churn = pd.read_csv(DATA / 'data/telco_churn_clean.csv')
@@ -73,6 +74,26 @@ def knn_scaled():
                     ndigits=4))
 
 knn_scaled()
+
+
+def mlp_scaled():
+
+    network = [(5,), (20,), (100,), (100, 50)]
+    for n in network:
+        mlp_scaled_pipe = make_pipeline(
+            StandardScaler(), 
+            TransformedTargetRegressor(
+                regressor=MLPRegressor(
+                    hidden_layer_sizes=n, 
+                    max_iter=10000, 
+                    random_state=42),
+                transformer=StandardScaler(),
+            )
+        )
+        mlp_scaled_pipe.fit(X_train, y_train)
+        print(  'MLP network', n, 'score:',
+                round(mlp_scaled_pipe.score(X_test, y_test),
+                    ndigits=4))
 
 
 def ridge_scaled():
