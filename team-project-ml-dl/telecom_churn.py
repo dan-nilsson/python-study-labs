@@ -1,7 +1,6 @@
 from pathlib import Path
 import pandas as pd
-import seaborn as sns
-import matplotlib.pyplot as plt
+from sklearn.compose import TransformedTargetRegressor
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeRegressor
@@ -21,17 +20,36 @@ X = pd.get_dummies(
 
 y = churn['Churn']
 
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y)
+
 
 def initial_logreg():
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.2, random_state=42, stratify=y)
 
     logreg = LogisticRegression(max_iter=2000)
     logreg.fit(X_train, y_train)
 
     print(  'logreg score:',
             round(  logreg.score(X_test, y_test),
-                    ndigits=4)
-    )
+                    ndigits=4))
 
 initial_logreg()
+
+
+def knn_scaled():
+
+    for k in [5, 10, 15]:
+        knn_scaled_pipe = make_pipeline(
+            StandardScaler(),  # scales X
+            TransformedTargetRegressor(
+                regressor=KNeighborsRegressor(n_neighbors=k),
+                transformer=StandardScaler(),  # scales y
+            )
+        )
+        knn_scaled_pipe.fit(X_train, y_train)
+
+        print(  'Knn score at', k, 'neighbours:',
+                round(knn_scaled_pipe.score(X_test, y_test),
+                    ndigits=4))
+
+knn_scaled()
