@@ -1,0 +1,37 @@
+from pathlib import Path
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.neighbors import KNeighborsRegressor
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.neural_network import MLPRegressor
+
+DATA = Path(__file__).parent
+churn = pd.read_csv(DATA / 'data/telco_churn_clean.csv')
+
+
+X = pd.get_dummies(
+    churn.drop(columns=['customerID', 'Churn']), 
+    columns=['gender', 'Contract', 'PaymentMethod'], 
+    dtype=int)
+
+y = churn['Churn']
+
+
+def initial_logreg():
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42, stratify=y)
+
+    logreg = LogisticRegression(max_iter=2000)
+    logreg.fit(X_train, y_train)
+
+    print(  'logreg score:',
+            round(  logreg.score(X_test, y_test),
+                    ndigits=4)
+    )
+
+initial_logreg()
