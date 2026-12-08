@@ -2,7 +2,7 @@ from pathlib import Path
 import pandas as pd
 from sklearn.compose import TransformedTargetRegressor
 from sklearn.model_selection import train_test_split
-from sklearn.linear_model import LogisticRegression
+from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.tree import DecisionTreeRegressor
 from sklearn.neighbors import KNeighborsRegressor
 from sklearn.pipeline import make_pipeline
@@ -40,10 +40,10 @@ def knn_scaled():
 
     for k in [5, 10, 15]:
         knn_scaled_pipe = make_pipeline(
-            StandardScaler(),  # scales X
+            StandardScaler(), 
             TransformedTargetRegressor(
                 regressor=KNeighborsRegressor(n_neighbors=k),
-                transformer=StandardScaler(),  # scales y
+                transformer=StandardScaler(),
             )
         )
         knn_scaled_pipe.fit(X_train, y_train)
@@ -53,3 +53,19 @@ def knn_scaled():
                     ndigits=4))
 
 knn_scaled()
+
+
+def ridge_scaled():
+    knn_scaled_pipe = make_pipeline(
+        StandardScaler(), 
+        TransformedTargetRegressor(
+            regressor=Ridge(),
+            transformer=StandardScaler(),
+        )
+    )
+    knn_scaled_pipe.fit(X_train, y_train)
+    print(  'Ridge score:',
+            round(knn_scaled_pipe.score(X_test, y_test),
+                ndigits=4))
+
+ridge_scaled()
