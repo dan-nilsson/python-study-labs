@@ -15,9 +15,9 @@ churn = pd.read_csv(DATA / 'data/telco_churn_clean.csv')
 
 
 X = pd.get_dummies(
-    churn.drop(columns=['customerID', 'Churn']), 
-    columns=['gender', 'Contract', 'PaymentMethod'], 
-    dtype=int)
+        churn.drop(columns=['customerID', 'Churn', 'gender']), 
+        columns=['Contract', 'PaymentMethod'], 
+        dtype=int)
 
 y = churn['Churn']
 
