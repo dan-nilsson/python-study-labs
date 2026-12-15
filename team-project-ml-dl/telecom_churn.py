@@ -112,3 +112,5 @@ def ridge_scaled():
                 ndigits=4))
 
 ridge_scaled()
+
+#build output func
