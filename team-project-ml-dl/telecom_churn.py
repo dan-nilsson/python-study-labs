@@ -115,3 +115,4 @@ ridge_scaled()
 
 #build output func
 #output into dataframe for notebook
+#work on report
