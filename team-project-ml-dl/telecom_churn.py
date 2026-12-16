@@ -120,3 +120,5 @@ ridge_scaled()
 #refine project1
 #do validation split
 #true 60/20/20
+#run it all with the val
+#find new suitable model
