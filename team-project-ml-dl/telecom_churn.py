@@ -118,3 +118,5 @@ ridge_scaled()
 #output into dataframe for notebook
 #work on report
 #refine project1
+#do validation split
+#true 60/20/20
