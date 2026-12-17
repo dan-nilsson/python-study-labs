@@ -21,8 +21,13 @@ X = pd.get_dummies(
 
 y = churn['Churn']
 
+#dataset split 60/20/20 train,test,validate
+
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42, stratify=y)
+
+X_train, X_val, y_train, y_val = train_test_split(
+    X_train, y_train, test_size=0.25)
 
 
 def initial_logreg():
