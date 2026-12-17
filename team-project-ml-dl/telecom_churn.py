@@ -127,3 +127,5 @@ ridge_scaled()
 #true 60/20/20
 #run it all with the val
 #find new suitable model
+#find out deadline
+#deliver git link
