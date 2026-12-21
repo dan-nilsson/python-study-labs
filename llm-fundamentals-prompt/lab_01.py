@@ -11,8 +11,8 @@ MODEL = 'llama3.2'
 
 # Ex 1
 
-def ask_mr_llama(prompt, temp=0):
-    return ollama.chat(
+def ask_mr_llama(prompt, temp=0, response=False):
+    r = ollama.chat(
             model=MODEL,
             options={'temperature': temp},
             messages=[{
@@ -20,6 +20,8 @@ def ask_mr_llama(prompt, temp=0):
                 'content': prompt
             }]
     )
+
+    return r if response else r.message.content
 
 prompts = [
     'Tell a knock-knock joke.',
@@ -29,7 +31,7 @@ prompts = [
 
 def ask_three_prompts(prompts):
     for p in prompts:
-        print(ask_mr_llama(p).message.content, '\n')
+        print(ask_mr_llama(p), '\n')
 
 # ask_three_prompts(prompts)
 
@@ -37,16 +39,16 @@ def ask_three_prompts(prompts):
 
 def what_are_you():
     p = 'Explain what a large language model is in two sentences.'
-    print(ask_mr_llama(p).message.content)
+    print(ask_mr_llama(p))
 
 # what_are_you()
 
 # Ex 3
 
 def count_tokens():
-    p = 'Can you tell me about this tokens thing I keep hearing about?'
+    p = 'Could you explain tokens to me, please?'
     p_len = len(p.split())
-    r = ask_mr_llama(p)
+    r = ask_mr_llama(p, response=True)
     r_len = len(r.message.content.split())
     p_tok = r.prompt_eval_count
     r_tok = r.eval_count
@@ -55,13 +57,13 @@ def count_tokens():
     print( '# tokens respnse:', r_tok,
             '\ntokens / word in response:', round(r_tok / r_len, 2))
 
-# count_tokens()
+count_tokens()
 
 # Ex 4
 
 def hola_amigo():
     p = 'Could you greet me in three different languages.'
-    print(ask_mr_llama(p, temp=0.7).message.content)
+    print(ask_mr_llama(p, temp=0.7))
 
 # hola_amigo()
 
@@ -72,15 +74,58 @@ def bikeshop_name():
     for t in [0, 1.5]:
         for i in range(3):
             print('temp:', t, 'itter:', i+1, 'name:', 
-                ask_mr_llama(p, temp=t).message.content)
+                ask_mr_llama(p, temp=t))
 
 # bikeshop_name()
 
 #same name with temp=0, different names with temp=1.5
+#low temp for consitency. higher temp for variance
 
 # Ex 6
 
+def who_am_i():
+    p1 = 'My name is Jackie Chan.'
+    p2 = 'Who am I???'
 
+    print('p1\n', ask_mr_llama(p1))
+    print('p2\n', ask_mr_llama(p2))
+
+# who_am_i()
 
 # Ex 7
 
+def are_you_current():
+    p1 = 'What is the newest version of Python you know about?'
+    p2 = 'What happened in the news yesterday?'
+
+    print('python --version\n', ask_mr_llama(p1))
+    print('news yesterday?\n', ask_mr_llama(p2))
+
+# are_you_current()
+
+# Ex 8
+
+def strawberry():
+    p = 'How many times does the letter \"r\" appear in the word \"strawberry\"?'
+    rrrs = 'strawberry'.count('r')
+
+    for i in range(10):
+        print('guess:', ask_mr_llama(p), 'correct:', rrrs)
+
+# strawberry()
+
+#The letter "r" appears twice in the word "strawberry".
+#We just solved AI safety.
+
+# Ex 9
+
+'''
+It takes a prompt from the user.
+This prompt is broken down into tokens which the 
+LLM (Large Language Model) can process. Chunks of letters.
+It then predicts the next token based on the prompt and what it has
+answered thus far. So just word by word.
+Temperature determines whether it takes the highest probability
+answer every time or with higher temperature picks some of the
+lesser probable predictions.
+'''
