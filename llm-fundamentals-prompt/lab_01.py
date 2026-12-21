@@ -2,18 +2,21 @@
 Lab 1 - LLMs & Promting - 261221
 '''
 
+import time
+
 import ollama
 
 MODEL = 'llama3.2'
+MODEL_SMOL = 'llama3.2:1b'
 
 # r = ollama.chat(model='llama3.2', messages=[{'role': 'user', 'content': 'Tell a knock-knock joke.'}])
 # print(r.message.content)
 
 # Ex 1
 
-def ask_mr_llama(prompt, temp=0, response=False):
+def ask_mr_llama(prompt, temp=0, response=False, model=MODEL):
     r = ollama.chat(
-            model=MODEL,
+            model=model,
             options={'temperature': temp},
             messages=[{
                 'role': 'user',
@@ -57,7 +60,7 @@ def count_tokens():
     print( '# tokens respnse:', r_tok,
             '\ntokens / word in response:', round(r_tok / r_len, 2))
 
-count_tokens()
+# count_tokens()
 
 # Ex 4
 
@@ -129,3 +132,24 @@ Temperature determines whether it takes the highest probability
 answer every time or with higher temperature picks some of the
 lesser probable predictions.
 '''
+
+# Ex 10
+
+def three_two_one_go():
+    p = 'What is the speed of sound in metric?'
+
+    r_start = time.perf_counter()
+    r = ask_mr_llama(p)
+    r_t = time.perf_counter() - r_start
+
+    r_smol_start = time.perf_counter()
+    r_smol = ask_mr_llama(p, model=MODEL_SMOL)
+    r_smol_t = time.perf_counter() - r_smol_start
+
+    print('model: llama3.2 answer:', r, 'time:', r_t)
+    print('model: llama3.2:1b answer:', r_smol, 'time:', r_smol_t)
+
+# three_two_one_go()
+
+#the smaller model is faster but gives less elaborate answers
+#both answers are functionally the same and correct
