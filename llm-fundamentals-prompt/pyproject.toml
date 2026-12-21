@@ -1,0 +1,14 @@
+[project]
+name = "llm-fundamentals-prompt"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "numpy>=2.5.5",
+    "ollama>=0.6.5",
+    "pandas==3.0.5",
+    "pydantic>=2.14.4",
+    "requests>=2.34.2",
+]
