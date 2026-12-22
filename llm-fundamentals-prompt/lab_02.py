@@ -5,7 +5,7 @@ from pathlib import Path
 
 import ollama
 
-MODEL = 'llama3.2:1b'
+MODEL = 'llama3.2'
 DATA = Path(__file__).parent / 'brightline'
 
 
@@ -79,7 +79,80 @@ def format_output():
             {prices}
             ####
             Format: {f}'''
-            
+
         print(ask(p))
 
 # format_output()
+
+# Ex 5
+
+messages_file = DATA / 'customer_messages_6269.txt'
+with open(messages_file, 'r', encoding='utf-8') as file:
+    messages = file.read().split('---')
+
+def zero_shot():
+    p = '''
+        ####
+        Types: booking, repair, complaint, damage, other
+        Format: Message --- type
+        ####
+        Classify the following customer message as one type
+        Customer Message: '''
+
+    print('ZERO SHOT:\n\n')
+    for m in messages:
+        print(ask(p+m))
+
+def few_shot():
+    p = '''
+        ####
+        Types: booking, repair, complaint, damage, other
+        Format: Message --- type
+        Examples: 
+        >>>
+        Message: 'I would like to rent a bike' Classification: booking
+        Message: 'Someone crashed into my bike and the wheel fell off' Classification: damage
+        Message: 'Do you fix flat bike tires at your shop?' Classification: repair
+        >>>
+        ####
+        Classify the following customer message using the previous examples
+        Message: '''
+
+    print('FEW SHOT\n\n')
+    for m in messages:
+        print(ask(p))
+
+# zero_shot()
+# few_shot()
+
+# Ex 6
+
+membership_file = DATA / 'membership.txt'
+with open(membership_file, 'r', encoding='utf-8') as file:
+    membership = file.read().split('---')
+
+def one_go():
+    p = f''''A member rents 2 e-bikes for 4 days. What is the total price?'
+        ####
+        Prices:
+        {prices}
+        Membership Benefits:
+        {membership}
+        ####'''
+
+    print('ONE GO\n\n', ask(p))
+
+def step_by_step():
+    p = f'''A member rents 2 e-bikes for 4 days. What is the total price?
+        Work step-by-step
+        ####
+        Prices:
+        {prices}
+        Membership Benefits:
+        {membership}
+        ####'''
+
+    print('STEP BY STEP\n\n', ask(p))
+
+one_go()
+step_by_step()
