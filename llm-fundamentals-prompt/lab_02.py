@@ -154,5 +154,40 @@ def step_by_step():
 
     print('STEP BY STEP\n\n', ask(p))
 
-one_go()
-step_by_step()
+# one_go()
+# step_by_step()
+
+# Ex 7
+
+def no_tech_mumbo_jumbo():
+    p = 'Explain how a e-bike battery works.'
+    s = 'Do not use technical words in the explanation.'
+
+    print('NO TECH WORDS\n\n', ask(p, system=s))
+
+def explain_like_im_twelve():
+    p = 'Explain how a e-bike battery works.'
+    s = '''Use words a 12-year old would understand and
+        make comparisons to everyday objects.'''
+
+    print('IM TWELVE\n\n', ask(p, system=s))
+
+# no_tech_mumbo_jumbo()
+# explain_like_im_twelve()
+
+# Ex 8
+
+def itterate_makes_perfect():
+    p1 = '''Write a product text about the cargo bike. 
+        Must include the price and that it fits two children'''
+    s1 = '''You are the worlds greatest marketer and you always write 
+        product texts in three sentences'''
+
+    docs = f'\n###\nPrices:\n{prices}\n###'
+
+    p_itter = [(p1,s1)]
+    
+    for i, (p, s) in enumerate(p_itter, 1):
+        print('ITTER #', i, '\n', ask(p, s + docs))
+    
+itterate_makes_perfect()
