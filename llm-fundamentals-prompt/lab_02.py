@@ -6,7 +6,8 @@ from pathlib import Path
 import ollama
 
 MODEL = 'llama3.2:1b'
-DATA = Path(__file__).parent # the folder this .py file is in
+DATA = Path(__file__).parent / 'brightline'
+
 
 def ask(prompt, system=None, temperature=0.7):
     '''Send one prompt to the model and return the answer as text.'''
@@ -41,3 +42,44 @@ def with_system():
     print('WITH SYSTEM\n', ask(p, system=s))
 
 # with_system()
+
+# Ex 3
+
+price_file = DATA / 'rental_prices.txt'
+with open(price_file, 'r', encoding='utf-8') as file:
+    prices = file.read()
+
+def using_data():
+    p = f'''What would it cost me to rent an e-bike for 3 days?
+        ####
+        {prices}
+        ####'''
+        
+    print(ask(p))
+
+# using_data()
+
+# Ex 4
+
+def format_output():
+    p_bullet_list = ('What are the four bike types?',
+        'Bullet List')
+    p_markdown = ('What are the bike types and price per day?',
+        'Markdown List')
+    p_cheapest = ('Question: What is the cheapest bike to rent?',
+        'One Word')
+
+    for q,f in [
+            p_bullet_list,
+            p_markdown,
+            p_cheapest
+        ]:
+        p = f'''Question: {q}
+            ####
+            {prices}
+            ####
+            Format: {f}'''
+            
+        print(ask(p))
+
+# format_output()
