@@ -129,7 +129,7 @@ def few_shot():
 
 membership_file = DATA / 'membership.txt'
 with open(membership_file, 'r', encoding='utf-8') as file:
-    membership = file.read().split('---')
+    membership = file.read()
 
 def one_go():
     p = f''''A member rents 2 e-bikes for 4 days. What is the total price?'
