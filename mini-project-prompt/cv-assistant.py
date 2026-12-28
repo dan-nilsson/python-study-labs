@@ -11,8 +11,8 @@ from pydantic import BaseModel, ValidationError
 
 MODEL = 'llama3.2'
 DATA = Path(__file__).parent / 'data'
-CV_PATH = DATA / 'cvs'
-JOB_AD_PATH = DATA / 'job_ads'
+PATH_CV = DATA / 'cvs'
+PATH_JOB_ADS = DATA / 'job_ads'
 
 
 class JobAd(BaseModel):
@@ -26,7 +26,7 @@ class JobAd(BaseModel):
     deadline: str | None    
 
 
-def extract_job(job_ad):
+def extract_job(job_ad) -> JobAd:
     p = f'''
         Extract and format this job advertisement.
         ###
@@ -41,15 +41,20 @@ def extract_job(job_ad):
     )
 
     try:
-        print(r.message.content)
+        return JobAd.model_validate_json(r.message.content)
     except ValidationError as e:
         print(e)
+        return None
 
 
 def main():
-    for file in listdir(CV_PATH):
-        with open(CV_PATH / file, 'r', encoding='utf-8') as file:
-            extract_job(file.read())
+    for file in listdir(PATH_JOB_ADS):
+        with open(PATH_JOB_ADS / file, 'r', encoding='utf-8') as file:
+            job_extract = extract_job(file.read())
+        if job_extract:
+            print(job_extract)
+        else:
+            print('Parsing failed.')
 
 
 if __name__ == '__main__':
