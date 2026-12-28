@@ -11,6 +11,10 @@ __pycache__
 Thumbs.db
 .ipynb_checkpoints
 
+# Project Build Files
+uv.lock
+pyproject.toml
+
 # Private Information
 .env
 .private
