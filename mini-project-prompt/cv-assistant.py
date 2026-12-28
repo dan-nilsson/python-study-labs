@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Literal
 
 import ollama
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 MODEL = 'llama3.2'
 DATA = Path(__file__).parent / 'data'
@@ -19,14 +19,14 @@ class JobAd(BaseModel):
     title: str
     company: str
     level: Literal['junior', 'mid', 'senior', 'unknown']
-    location: Literal['on-site', 'remote', 'hybrid', 'unknown']
-    requirements: list[str]
-    complementary: list[str] | None
+    remote: Literal['remote', 'hybrid', 'on-site', 'unknown']
+    must_have: list[str]
+    nice_to_have: list[str] | None
     salary: str | None
-    apply_end_date: str | None    
+    deadline: str | None    
 
 
-def read_job_ad(job_ad):
+def extract_job(job_ad):
     p = f'''
         Extract and format this job advertisement.
         ###
@@ -40,13 +40,16 @@ def read_job_ad(job_ad):
         options={'temperature': 0}
     )
 
-    print(r.message.content)
+    try:
+        print(r.message.content)
+    except ValidationError as e:
+        print(e)
 
 
 def main():
     for file in listdir(CV_PATH):
         with open(CV_PATH / file, 'r', encoding='utf-8') as file:
-            read_job_ad(file.read())
+            extract_job(file.read())
 
 
 if __name__ == '__main__':
