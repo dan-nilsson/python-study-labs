@@ -12,7 +12,7 @@ Collection of labs and various projects from the course System Developer - Pytho
 - [Machine - & Deep Learning](./machine-deep-learning/)
 - [Team Project ML/DL](./team-project-ml-dl/)
 - [LLM Fundamentals & Prompt Engineering](./llm-fundamentals-prompt/)
-- [Project LLM & Prompt?](./project-llm-prompt/)
+- [Mini Project LLM & Prompt](./mini-project-prompt/)
 - [Deployment, Docker, Azure & CI/CD](./deployment-docked-cicd/)
 - [AI Agents & Automation](./agents-automation/)
 - [AI Security & GDPR](./ai-security-gdpr/)
