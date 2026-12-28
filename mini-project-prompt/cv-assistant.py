@@ -2,8 +2,9 @@
 Mini Project - Prompt Engineering - 261228
 '''
 
+from os import listdir
 from pathlib import Path
-from typing import Literal, list
+from typing import Literal
 
 import ollama
 from pydantic import BaseModel
@@ -27,22 +28,26 @@ class JobAd(BaseModel):
 
 def read_job_ad(job_ad):
     p = f'''
-        Read this job ad.
+        Extract and format this job advertisement.
         ###
-        Job ad:
+        Job advertisement:
         {job_ad}
         '''
     r = ollama.chat(
         model=MODEL,
         messages=[{'role': 'user', 'content': p}],
+        format=JobAd.model_json_schema(),
         options={'temperature': 0}
     )
 
-    # formatting
+    print(r.message.content)
 
 
 def main():
-    print('___')
+    for file in listdir(CV_PATH):
+        with open(CV_PATH / file, 'r', encoding='utf-8') as file:
+            read_job_ad(file.read())
+
 
 if __name__ == '__main__':
     main()
