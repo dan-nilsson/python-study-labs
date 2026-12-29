@@ -31,6 +31,10 @@ class Profile(BaseModel):
     experience: list[tuple(str)]
     education: str
 
+class Match(BaseModel):
+    met: bool
+    quote: str
+
 def extract_job(job_ad: str) -> JobAd:
     p = f'''
         Extract and format this job advertisement.
@@ -72,6 +76,10 @@ def extract_profile(profile: str) -> Profile:
     except ValidationError as e:
         print(e)
         return None
+
+
+def match(job_ad: str, cv_text: str) -> Match:
+    return
 
 
 def main():
