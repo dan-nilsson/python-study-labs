@@ -31,7 +31,7 @@ class Profile(BaseModel):
     experience: list[tuple(str)]
     education: str
 
-def extract_job(job_ad) -> JobAd:
+def extract_job(job_ad: str) -> JobAd:
     p = f'''
         Extract and format this job advertisement.
         ###
@@ -47,6 +47,28 @@ def extract_job(job_ad) -> JobAd:
 
     try:
         return JobAd.model_validate_json(r.message.content)
+    except ValidationError as e:
+        print(e)
+        return None
+
+
+def extract_profile(profile: str) -> Profile:
+    p = f'''
+        Extract and format this CV profile.
+        ###
+        CV profile:
+        {profile}
+        '''
+    r = ollama.chat(
+        model=MODEL,
+        messages=[{'role': 'user', 'content': p}],
+        format=Profile.model_json_schema(),
+        options={'temperature': 0}
+    )
+
+
+    try:
+        return Profile.model_validate_json(r.message.content)
     except ValidationError as e:
         print(e)
         return None
