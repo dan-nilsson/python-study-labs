@@ -25,6 +25,11 @@ class JobAd(BaseModel):
     salary: str | None
     deadline: str | None    
 
+class Profile(BaseModel):
+    name: str
+    skills: list[str]
+    experience: list[tuple(str)]
+    education: str
 
 def extract_job(job_ad) -> JobAd:
     p = f'''
