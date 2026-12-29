@@ -79,7 +79,29 @@ def extract_profile(profile: str) -> Profile:
 
 
 def match(job_ad: str, cv_text: str) -> Match:
-    return
+    p = f'''
+        Does the skills required by this Job Advertisement
+        match the provided CV Profile?
+        Answer if match is met and provide the quote in the
+        Job Advertisement you base it on.
+        ###
+        Job Advertisement:
+        {job_ad}
+        CV profile:
+        {cv_text}
+        '''
+    r = ollama.chat(
+        model=MODEL,
+        messages=[{'role': 'user', 'content': p}],
+        format=Match.model_json_schema(),
+        options={'temperature': 0}
+    )
+    
+    try:
+        return Match.model_validate_json(r.message.content)
+    except ValidationError as e:
+        print(e)
+        return None
 
 
 def main():
