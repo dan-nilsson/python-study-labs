@@ -80,22 +80,21 @@ def extract_job(job_ad: str) -> JobAd:
 
 
 def extract_profile(profile: str) -> Profile:
-    p = f'''
+    prompt = f'''
         Extract and format this CV profile.
         ###
         CV profile:
         {profile}
         '''
-    try:
-        return Profile.model_validate_json(
-            chat(p, Profile).message.content)
-    except ValidationError as e:
-        print(e)
-        return None
+    return chat(
+        prompt, 
+        format=Profile.model_json_schema(), 
+        validator=Profile.model_validate_json
+    )
 
 
 def match(job_ad: str, cv_text: str) -> Match:
-    p = f'''
+    prompt = f'''
         Does the skills required by this Job Advertisement
         match the provided CV Profile?
         Answer if match is met and provide the quote in the
@@ -106,12 +105,11 @@ def match(job_ad: str, cv_text: str) -> Match:
         CV profile:
         {cv_text}
         '''    
-    try:
-        return Match.model_validate_json(
-            chat(p, Match).message.content)
-    except ValidationError as e:
-        print(e)
-        return None
+    return chat(
+        prompt, 
+        format=Match.model_json_schema(), 
+        validator=Match.model_validate_json
+    )
 
 
 def main():
