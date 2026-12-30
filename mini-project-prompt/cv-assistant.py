@@ -101,16 +101,30 @@ def extract_profile(profile: str) -> Profile:
 
 
 def validate_extract(response: JobAd, filename: str, original: str):
-    label_must_have = LABELS_DICT[filename]['must_have'].split(';')
-    response_must_have = response.must_have
+    label = LABELS_DICT[filename]
+    label['must_have'] = label['must_have'].split(';')
+    job = response.model_dump()
+    del job['nice_to_have']
+    
     validate = {'match': [], 'error': []}
-    for l, r in zip(label_must_have, response_must_have):
-        if l.lower() == r.lower() and r.lower() in original.lower():
-            validate['match'].append((l, r))   
+    for key in label:
+        if key in ['must_have']:
+            for l, r in zip(label[key], job[key]):
+                validate[validate_single(l, r, original)].append(
+                    (l, r)
+                )  
         else:
-            validate['error'].append((l, r))     
+            validate[validate_single(label[key], job[key], original)].append(
+                (label[key], job[key])
+            )  
 
     return validate
+
+def validate_single(l, r, o) -> str:
+    if l.lower() == r.lower() and r.lower() in o.lower():
+        return 'match' 
+    else:
+        return 'error'
 
 def match(job_ad: str, cv_text: str) -> Match:
     prompt = f'''
