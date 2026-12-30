@@ -42,30 +42,41 @@ class Match(BaseModel):
     proof: str
 
 
-def chat(prompt: str, system: str | None = None, validator: BaseModel | None = None, temp: int = 0):
-    return ollama.chat(
+def chat(prompt: str, format: dict[str, any] | None = None, validator: callable | None = None,
+            system: str | None = None, temp: float = 0):
+    r = ollama.chat(
         model=MODEL,
-        messages=[{'role': 'user', 'content': prompt}.append(
-            {'role': 'system', 'content': system} if system else {}
-        )],
-        format=validator.model_json_schema(),
+        messages=[
+            {'role': 'user', 'content': prompt},
+            {'role': 'system', 'content': system if system else ''}
+        ],
+        format=format,
         options={'temperature': temp}
     )
 
+    if not validator:
+        return r.message.content
+    for attempt in range(2):
+        try:
+            result = validator(r.message.content)
+            return result
+        except ValidationError:
+            if attempt == 1:
+                return None
+
 
 def extract_job(job_ad: str) -> JobAd:
-    p = f'''
+    prompt = f'''
         Extract and format this job advertisement.
         ###
         Job advertisement:
         {job_ad}
         '''
-    try:
-        return JobAd.model_validate_json(
-            chat(p, JobAd).message.content)
-    except ValidationError as e:
-        print(e)
-        return None
+    return chat(
+        prompt, 
+        format=JobAd.model_json_schema(), 
+        validator=JobAd.model_validate_json
+    )
 
 
 def extract_profile(profile: str) -> Profile:
@@ -106,9 +117,9 @@ def match(job_ad: str, cv_text: str) -> Match:
 def main():
     for file in listdir(PATH_JOB_ADS):
         with open(PATH_JOB_ADS / file, 'r', encoding='utf-8') as file:
-            job_extract = file.read()
+            job_extract = extract_job(file.read())
         if job_extract:
-            print(job_extract)
+            print(file, job_extract)
         else:
             print('Parsing failed.')
 
