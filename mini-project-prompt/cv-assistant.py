@@ -7,12 +7,19 @@ from pathlib import Path
 from typing import Literal
 
 import ollama
+import pandas as pd
 from pydantic import BaseModel, ValidationError
 
 MODEL = 'llama3.2'
 DATA = Path(__file__).parent / 'data'
 PATH_CV = DATA / 'cvs'
 PATH_JOB_ADS = DATA / 'job_ads'
+
+LABELS = pd.read_csv(DATA / 'job_labels.csv', keep_default_na=False)
+LABELS_DICT = dict(zip(
+    LABELS.file.to_list(), 
+    LABELS.drop(columns='file').to_dict(orient='records')
+))
 
 
 class JobAd(BaseModel):
@@ -93,6 +100,18 @@ def extract_profile(profile: str) -> Profile:
     )
 
 
+def validate_extract(response: JobAd, filename: str, original: str):
+    label_must_have = LABELS_DICT[filename]['must_have'].split(';')
+    response_must_have = response.must_have
+    validate = {'match': [], 'error': []}
+    for l, r in zip(label_must_have, response_must_have):
+        if l.lower() == r.lower() and r.lower() in original.lower():
+            validate['match'].append((l, r))   
+        else:
+            validate['error'].append((l, r))     
+
+    return validate
+
 def match(job_ad: str, cv_text: str) -> Match:
     prompt = f'''
         Does the skills required by this Job Advertisement
@@ -113,11 +132,14 @@ def match(job_ad: str, cv_text: str) -> Match:
 
 
 def main():
-    for file in listdir(PATH_JOB_ADS):
-        with open(PATH_JOB_ADS / file, 'r', encoding='utf-8') as file:
-            job_extract = extract_job(file.read())
+
+    for filename in listdir(PATH_JOB_ADS):
+        with open(PATH_JOB_ADS / filename, 'r', encoding='utf-8') as file:
+            file_content = file.read()
+            job_extract = extract_job(file_content)
         if job_extract:
-            print(file, job_extract)
+            print(validate_extract(job_extract, filename, file_content))
+            # print(filename, job_extract)
         else:
             print('Parsing failed.')
 
