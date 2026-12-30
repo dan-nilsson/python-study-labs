@@ -23,12 +23,17 @@ class JobAd(BaseModel):
     must_have: list[str]
     nice_to_have: list[str] | None
     salary: str | None
-    deadline: str | None    
+    deadline: str | None   
+
+class Experience(BaseModel):
+    role: str
+    place: str
+    years: list[str] 
 
 class Profile(BaseModel):
     name: str
     skills: list[str]
-    experience: list[tuple(str)]
+    experience: list[Experience]
     education: str
 
 class Match(BaseModel):
@@ -101,7 +106,7 @@ def match(job_ad: str, cv_text: str) -> Match:
 def main():
     for file in listdir(PATH_JOB_ADS):
         with open(PATH_JOB_ADS / file, 'r', encoding='utf-8') as file:
-            job_extract = extract_job(file.read())
+            job_extract = file.read()
         if job_extract:
             print(job_extract)
         else:
