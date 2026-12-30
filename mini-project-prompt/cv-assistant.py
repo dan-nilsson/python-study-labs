@@ -32,8 +32,21 @@ class Profile(BaseModel):
     education: str
 
 class Match(BaseModel):
+    skill: str
     met: bool
-    quote: str
+    proof: str
+
+
+def chat(prompt: str, system: str | None = None, validator: BaseModel | None = None, temp: int = 0):
+    return ollama.chat(
+        model=MODEL,
+        messages=[{'role': 'user', 'content': prompt}.append(
+            {'role': 'system', 'content': system} if system else {}
+        )],
+        format=validator.model_json_schema(),
+        options={'temperature': temp}
+    )
+
 
 def extract_job(job_ad: str) -> JobAd:
     p = f'''
@@ -42,15 +55,9 @@ def extract_job(job_ad: str) -> JobAd:
         Job advertisement:
         {job_ad}
         '''
-    r = ollama.chat(
-        model=MODEL,
-        messages=[{'role': 'user', 'content': p}],
-        format=JobAd.model_json_schema(),
-        options={'temperature': 0}
-    )
-
     try:
-        return JobAd.model_validate_json(r.message.content)
+        return JobAd.model_validate_json(
+            chat(p, JobAd).message.content)
     except ValidationError as e:
         print(e)
         return None
@@ -63,16 +70,9 @@ def extract_profile(profile: str) -> Profile:
         CV profile:
         {profile}
         '''
-    r = ollama.chat(
-        model=MODEL,
-        messages=[{'role': 'user', 'content': p}],
-        format=Profile.model_json_schema(),
-        options={'temperature': 0}
-    )
-
-
     try:
-        return Profile.model_validate_json(r.message.content)
+        return Profile.model_validate_json(
+            chat(p, Profile).message.content)
     except ValidationError as e:
         print(e)
         return None
@@ -89,16 +89,10 @@ def match(job_ad: str, cv_text: str) -> Match:
         {job_ad}
         CV profile:
         {cv_text}
-        '''
-    r = ollama.chat(
-        model=MODEL,
-        messages=[{'role': 'user', 'content': p}],
-        format=Match.model_json_schema(),
-        options={'temperature': 0}
-    )
-    
+        '''    
     try:
-        return Match.model_validate_json(r.message.content)
+        return Match.model_validate_json(
+            chat(p, Match).message.content)
     except ValidationError as e:
         print(e)
         return None
