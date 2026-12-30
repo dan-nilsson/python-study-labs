@@ -35,7 +35,8 @@ class JobAd(BaseModel):
 class Experience(BaseModel):
     role: str
     place: str
-    years: list[str] 
+    start_year: int
+    end_year: int
 
 class Profile(BaseModel):
     name: str
@@ -120,11 +121,13 @@ def validate_extract(response: JobAd, filename: str, original: str):
 
     return validate
 
+
 def validate_single(l, r, o) -> str:
     if l.lower() == r.lower() and r.lower() in o.lower():
         return 'match' 
     else:
         return 'error'
+
 
 def match(job_ad: str, cv_text: str) -> Match:
     prompt = f'''
@@ -147,15 +150,25 @@ def match(job_ad: str, cv_text: str) -> Match:
 
 def main():
 
-    for filename in listdir(PATH_JOB_ADS):
-        with open(PATH_JOB_ADS / filename, 'r', encoding='utf-8') as file:
+    # for filename in listdir(PATH_JOB_ADS):
+        # with open(PATH_JOB_ADS / filename, 'r', encoding='utf-8') as file:
+            # file_content = file.read()
+            # job_extract = extract_job(file_content)
+        # if job_extract:
+            # print(validate_extract(job_extract, filename, file_content))
+        # else:
+            # print('Parsing failed.')
+
+    for filename in listdir(PATH_CV):
+        with open(PATH_CV / filename, 'r', encoding='utf-8') as file:
             file_content = file.read()
-            job_extract = extract_job(file_content)
-        if job_extract:
-            print(validate_extract(job_extract, filename, file_content))
-            # print(filename, job_extract)
+            profile = extract_profile(file_content)
+        if profile:
+            print(profile.model_dump())
+            print(file_content)
         else:
             print('Parsing failed.')
+
 
 
 if __name__ == '__main__':
